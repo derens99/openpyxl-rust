@@ -3,18 +3,19 @@
 [![CI](https://github.com/derens99/openpyxl-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/derens99/openpyxl-rust/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Fast, Rust-backed Excel (.xlsx) writer with an openpyxl-compatible Python API. Typically **3-4x faster** than openpyxl for write operations.
+Write Excel workbooks from Python using a Rust engine and an openpyxl-style
+API. See [feature support](#features) before migrating an existing workbook.
 
 ## Installation
 
-Requires Rust toolchain + [maturin](https://github.com/PyO3/maturin):
+Build a wheel from the checkout with Rust 1.83 or later and uv.
 
-```bash
-pip install -e .
-
-# Or build a wheel
-maturin build --release
-pip install target/wheels/*.whl
+```sh
+git clone https://github.com/derens99/openpyxl-rust.git
+cd openpyxl-rust
+uv build --wheel --python 3.12
+uv venv --python 3.12
+uv pip install dist/*.whl
 ```
 
 ## Quick Start
@@ -83,14 +84,24 @@ wb.save("report.xlsx")
 
 ## Performance
 
-Average **3.5x speedup** over openpyxl across workloads:
+One run of the [benchmark](benchmarks/bench_vs_openpyxl.py) on Apple Silicon
+with Python 3.12, openpyxl 3.1.5 and a local 1.1.0 release wheel produced
+the following results. The numbers include saving the workbook. The Rust
+writer produced larger files in all four cases. Timings vary by machine,
+library version and workbook structure.
 
-| Benchmark | Speedup |
-|-----------|---------|
-| Large data (100k rows) | 2.8x |
-| Batch append | 3.4x |
-| Formatted cells | 4.5x |
-| Multi-sheet | 3.2x |
+| Workload | openpyxl | Rust writer | Speedup |
+| --- | ---: | ---: | ---: |
+| 100,000 rows × 10 columns | 7.68 s | 3.20 s | 2.4× |
+| Batch append, 100,000 rows × 10 columns | 7.27 s | 2.09 s | 3.5× |
+| 10,000 formatted rows | 0.38 s | 0.15 s | 2.5× |
+| Five sheets of 20,000 rows | 2.27 s | 0.53 s | 4.3× |
+
+Reproduce the comparison from a fresh checkout after building the wheel.
+
+```sh
+uv run --isolated --no-project --python 3.12 --with dist/*.whl --with openpyxl==3.1.5 python benchmarks/bench_vs_openpyxl.py
+```
 
 ## How It Works
 
