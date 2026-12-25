@@ -68,7 +68,7 @@ jobs:
 
   # ── MSRV check ─────────────────────────────────────────────────
   msrv:
-    name: MSRV (Rust 1.74)
+    name: MSRV (Rust 1.83)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -79,14 +79,14 @@ jobs:
       - name: Create venv for PyO3
         run: uv venv --python 3.12
 
-      - uses: dtolnay/rust-toolchain@1.74
+      - uses: dtolnay/rust-toolchain@1.83
 
       - uses: Swatinem/rust-cache@v2
 
       - name: Check MSRV
         run: |
           source .venv/bin/activate
-          cargo check
+          cargo check --locked
 
   # ── Test matrix ────────────────────────────────────────────────
   test:
